@@ -1,40 +1,48 @@
 # EvidenceForge — Governed AI Content Pipeline
 
-**Evidence-grounded AI editorial workflows with claim verification and publication review.**
+*Originally developed as Medlar AI Content Engine.*
 
-EvidenceForge is an independently developed AI content pipeline designed to prepare daily research-backed articles for Medium. This repository currently serves as a portfolio case study; the original implementation is not included here.
+An independently developed Python editorial workflow for generating research-backed Medium articles and LinkedIn drafts, with evidence grounding, claim verification, publication gates and human review.
 
-## Product problem
+## Validation
 
-Fluent AI-generated content is not necessarily reliable. A useful editorial system must connect factual claims to evidence, identify unsupported statements and retain editorial oversight.
+**82 of 82 automated tests passed** on November 27, 2026 (US Eastern time), independently executed against the recovered committed implementation (original commit `851fe55`) using Python 3.13 and `python -m pytest -q`. These are offline automated tests, not evidence of live model accuracy or production readiness.
 
-## Workflow
+The original source has been recovered and a reviewed publication package prepared. Source upload to this repository is pending; the tests cannot yet be reproduced from this repository alone.
+
+## Architecture
 
 ```mermaid
 flowchart TD
- A[Research] --> B[Evidence collection]
+ A[Research] --> B[Evidence Pack]
  B --> C[Article generation]
- C --> D[Claim verification]
- D --> E{Publication gate}
- E -->|Ready| F[Human editorial review]
- E -->|Needs work| G[Hold for revision]
+ C --> D[Claim extraction]
+ D --> E[Independent verification]
+ E --> F{Publication gate}
+ F -->|Ready| G[Human editorial review]
+ F -->|Blocked| H[Hold for revision]
 ```
 
-## Product and engineering focus
+## Implementation
 
-- Multi-stage AI orchestration separating research, writing and verification.
-- Evidence grounding and source traceability.
-- Claim-level checks and publication readiness decisions.
-- Human oversight before external publication.
-- Repeatable daily editorial workflow.
+- **Python 3.11+, SQLite, Streamlit**, and an OpenAI provider behind an LLM abstraction.
+- V1 deterministic workflow with mock provider by default; V1.1 opt-in evidence-first pipeline.
+- Persisted evidence packs, ranked sources, claim-to-source passages and verification explanations.
+- Verification statuses: `SOURCE_VERIFIED`, `RULE_CHECK_PASS`, `NEEDS_SOURCE`, `CONTRADICTED`, and `AMBIGUOUS`. Rule checks are not equivalent to source verification.
+- Gate blocks missing evidence, contradictions, incomplete research, unsupported quantitative claims and other failed thresholds.
+- Request, model call, token and estimated cost limits.
+- Streamlit review dashboard with audit records and provider telemetry.
+- Medium and LinkedIn draft exports; approval does not automatically publish externally.
 
-## Evaluation and status
+## Evaluation scope
 
-Historical development records describe automated regression testing and claim-verification results. The original source, test suite and generated artifacts have not yet been uploaded to this repository, so those results cannot be independently reproduced from this page. No production reliability or factual-accuracy guarantee is claimed.
+The recovered suite has 11 test files, covering claim verification, evidence packs, publication gating, repository operations, provider behavior, output generation, topic selection, research services, pipeline components, V1.1 integration and hardening.
 
-## Companion project: ProspectForge
+Live model calls, live research and external publication were not exercised in the independent validation. No production reliability or factual accuracy guarantee is claimed.
 
-ProspectForge applies similar principles to prospect research and outreach drafting: source-backed facts, code-enforced checks and human clearance before manual sending. Its source repository is pending publication. See the [portfolio profile](https://github.com/JJonesPM) for the joint showcase.
+## Companion project
+
+ProspectForge applies similar evidence-grounding and human-clearance principles to prospect research and outreach drafting. See the [portfolio profile](https://github.com/JJonesPM).
 
 ## Author
 
